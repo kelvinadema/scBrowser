@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Per-cell nodule-fate data for the browser (Fate colouring + Fate tab decile curves).
 
-Contexts = the fate screen (09v2; sideprojects/CH5screenV2 run_2026-10-28):
+Contexts = the fate screen (09v2; CH5screenV2 run_2026-10-28, QC table in sections/_exports/fate_screen_qc_2026-10-28):
   per 12-HPI source tissue x time x platform; 12 HPI = ALL source-cohort cells (uniform weight,
   BD only); 24/48/72 HPI = forward-mass-weighted, not-yet-nodule-like descendants (the export's
   `w_from_<source>`, cell sets identical to the screen's context QC table).
@@ -34,7 +34,7 @@ CH5 = ROOT / 'notebooks/05-Mt-resource'
 EXPORT = CH5 / 'sections/_exports/viewer_ot_2026-10-09'
 ENDPOINTS = CH5 / 'upstream/results/02_analyses/temporal_transport/meristem_signature_revision_2026-09-23/models/arches_e05/percell_endpoint_probabilities.parquet'
 H5AD = CH5 / 'upstream/results/04_figures_and_exports/annotated_atlas/Mt_chapter5_annotated_3D.h5ad'
-QC = ROOT / 'sideprojects/CH5screenV2/data/analyses/run_2026-10-28/tables/context_platform_QC.tsv'
+QC = ROOT / 'notebooks/05-Mt-resource/sections/_exports/fate_screen_qc_2026-10-28/context_platform_QC.tsv'
 APP = ROOT / 'scBrowser/app'
 OUT = ROOT / 'scBrowser/viewer_data'
 SOURCES = ['root_hair_cell', 'cortex', 'pericycle_cell', 'procambium']
