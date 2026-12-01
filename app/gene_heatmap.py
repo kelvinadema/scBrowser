@@ -14,6 +14,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from sklearn.cluster import KMeans  # imported at startup: a lazy import cost ~12 s on the first heatmap
 from plotly.subplots import make_subplots
 
 MAX_GENES = 400
@@ -31,7 +32,6 @@ SHORT_COND = {"Root tip": "Tip", "Mock": "Mock", "NF 3 h": "NF 3h", "BAP 3 h": "
 
 def kmeans(x: np.ndarray, k: int, seed: int = SEED) -> np.ndarray:
     """scikit-learn KMeans (k-means++, 10 restarts, fixed seed): same set -> same clusters."""
-    from sklearn.cluster import KMeans
     k = max(1, min(k, len(x)))
     return KMeans(n_clusters=k, n_init=10, random_state=seed).fit_predict(x)
 

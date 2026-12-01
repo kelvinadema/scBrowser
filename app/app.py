@@ -20,6 +20,23 @@ from pathlib import Path
 # gunicorn) does not. Doing it here means both invocations work.
 sys.path.insert(0, str(Path(__file__).parent))
 
+
+def _cap_threads() -> None:
+    """Match BLAS/OpenMP threads to the container's CPU quota before numpy loads. On Posit Connect's
+    Kubernetes the pod sees 16 cores but is capped at 2 CPUs, and 16 threads under a 2-CPU quota throttle
+    hard. Explicit *_NUM_THREADS settings (e.g. Connect Vars) win."""
+    try:
+        quota, period = open("/sys/fs/cgroup/cpu.max").read().split()
+        n = max(1, int(float(quota) / float(period))) if quota != "max" else None
+    except (OSError, ValueError):
+        n = None
+    if n:
+        for var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+            os.environ.setdefault(var, str(n))
+
+
+_cap_threads()
+
 import numpy as np
 import pandas as pd
 import plotly.io as pio
@@ -34,11 +51,22 @@ from fate_view import FateCells
 from gene_heatmap import MAX_GENES as HEAT_MAX, GeneHeatmap
 from gene_map import GeneMap
 from gene_sets import MAX_GENES, GeneSetScorer, fate_heatmap
+import password_gate
 from plotting import (CAMERA, PlotSettings, build_figure, figure_height, plot_min_height, scene_axes)
 
 DATA_DIR = Path(os.environ.get("VIEWER_DATA", Path(__file__).parent.parent / "viewer_data"))
 DATA = ViewerData(DATA_DIR)
 AXES = scene_axes(DATA.coords)
+
+# slow-call logging (stderr -> Posit Connect logs); see app/timing.py
+import timing
+for _cls, _names in ((ViewerData, ("expression", "group_means", "expression_mean")), (GeneSetScorer, ("score",)),
+                     (GeneHeatmap, ("build",)), (FateCells, ("figure",)), (DotPlot, ("figure",)),
+                     (FateAssociation, ("figure",))):
+    for _name in _names:
+        timing.instrument(_cls, _name)
+timing.environment_report(DATA)
+timing.warm_page_cache(DATA_DIR / "expr.h5")
 GENE_MAP = GeneMap(DATA_DIR)
 DISSOC = Dissociation(DATA_DIR)
 FATE = FateAssociation(DATA_DIR)
@@ -1169,4 +1197,6 @@ def server(input, output, session):
                        f"<span style='color:#666'>({gid}) &middot; {hit['module']}</span></span>")
 
 
-app = App(app_ui, server, static_assets={"/assets": ASSETS})
+# password_gate.App == shiny.App unless APP_PASSWORD is set (hosted, pre-publication)
+app = password_gate.App(app_ui, server, static_assets={"/assets": ASSETS},
+                        cookie_name="scbrowser_auth", title="Medicago single-cell nodulation atlas")

@@ -16,3 +16,7 @@ _checks_*/*/
 # Local UI validation output (screenshots, results)
 checks/ui-redesign/*.png
 checks/ui-redesign/browser-results.json
+
+# Hosted deployment: local logs and the posit/rsconnect deployment record
+logs/
+rsconnect-python/

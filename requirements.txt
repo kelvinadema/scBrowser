@@ -1,0 +1,9 @@
+# Hosted deployment (Posit Connect); versions = conda env scBrowser, Python 3.11
+shiny==1.8.0
+plotly==7.0.0
+pandas==3.0.5
+numpy==2.4.6
+scipy==1.17.1
+pyarrow==25.0.0
+h5py==3.16.0
+scikit-learn==1.9.1
